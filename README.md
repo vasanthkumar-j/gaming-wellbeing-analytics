@@ -1,4 +1,5 @@
 # Longitudinal Analysis and Predictive Modelling of Gaming Behaviour and Mental Wellbeing
+[![Live Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://gaming-wellbeing-analytics-ujidcssjiw8tmgglnmd8hq.streamlit.app/)
 
 A leakage-free longitudinal machine learning pipeline and 14-module interactive Streamlit web platform analysing objective Steam gameplay telemetry alongside biweekly PROMIS Depression Short Form 8a T-scores from the Open Play digital wellbeing dataset.
 
