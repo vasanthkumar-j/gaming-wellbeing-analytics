@@ -1,0 +1,21 @@
+                               GEE Regression Results                              
+===================================================================================
+Dep. Variable:              promis_t_score   No. Observations:                 3822
+Model:                                 GEE   No. clusters:                     1048
+Method:                        Generalized   Min. cluster size:                   1
+                      Estimating Equations   Max. cluster size:                   5
+Family:                           Gaussian   Mean cluster size:                 3.6
+Dependence structure:         Exchangeable   Num. iterations:                    24
+Date:                     Mon, 09 Nov 2026   Scale:                          32.846
+Covariance type:                    robust   Time:                         12:24:30
+===========================================================================================
+                              coef    std err          z      P>|z|      [0.025      0.975]
+-------------------------------------------------------------------------------------------
+Intercept                   4.5453      1.447      3.141      0.002       1.709       7.382
+previous_promis_t_score     0.9496      0.007    144.875      0.000       0.937       0.962
+log_gaming_minutes       3.965e-05      0.024      0.002      0.999      -0.047       0.047
+interval_days              -0.1378      0.099     -1.393      0.164      -0.332       0.056
+==============================================================================
+Skew:                         -0.0318   Kurtosis:                       1.9549
+Centered skew:                -0.0018   Centered kurtosis:              2.2167
+==============================================================================

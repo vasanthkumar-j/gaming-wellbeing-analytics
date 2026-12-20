@@ -1,0 +1,12 @@
+Name,Type
+.venv,Folder
+app.py,File
+DATASET,Folder
+EXTRACTED_DATA,Folder
+Final_Linear_Regression_Model.pkl,File
+Gaming_Mental_Wellbeing_Research (2).ipynb,File
+Gaming_Mental_Wellbeing_Research_Enhanced.ipynb,File
+README.md,File
+requirements.txt,File
+RESULT_GRAPHS,Folder
+Selected_Final_Model.pkl,File

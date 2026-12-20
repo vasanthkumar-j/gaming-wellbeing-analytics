@@ -1,0 +1,2 @@
+Participants,Mean_MAE_Difference,Wilcoxon_Statistic,Wilcoxon_P_Value,Bootstrap_CI_Lower,Bootstrap_CI_Upper
+210,0.01919433667748835,9228.0,0.03592112931323245,-0.006169988165803822,0.043597776299055806

@@ -1,0 +1,621 @@
+
+import streamlit as st
+import pandas as pd
+import plotly.express as px
+import joblib
+import numpy as np
+from pathlib import Path
+
+# ==========================================
+# PAGE CONFIGURATION
+# ==========================================
+
+st.set_page_config(
+    page_title="Gaming & Wellbeing Analytics",
+    page_icon="🎮",
+    layout="wide"
+)
+
+BASE_DIR = Path(__file__).resolve().parent
+RESULT_DIR = BASE_DIR / "RESULT_GRAPHS"
+
+st.title("🎮 Gaming & Wellbeing Analytics")
+st.caption(
+    "Machine Learning Research Platform | "
+    "Gaming Behaviour and PROMIS Wellbeing"
+)
+
+# ==========================================
+# LOAD DATA
+# ==========================================
+
+@st.cache_data
+def load_dataset():
+    # Prefer the final audited dataset; fall back to the existing filename
+    # so the application remains compatible with earlier project folders.
+    dataset_paths = [
+        RESULT_DIR / "FINAL_VALIDATED_MODELLING_DATASET.csv",
+        RESULT_DIR / "Corrected_Prediction_Dataset.csv",
+    ]
+
+    for path in dataset_paths:
+        if path.exists():
+            return pd.read_csv(path)
+
+    expected = " or ".join(str(path) for path in dataset_paths)
+    raise FileNotFoundError(f"Dataset not found. Expected one of: {expected}")
+
+
+@st.cache_data
+def load_metrics():
+    path = RESULT_DIR / "Selected_Final_Model_Metrics.csv"
+
+    if not path.exists():
+        raise FileNotFoundError(f"Metrics file not found: {path}")
+
+    return pd.read_csv(path)
+
+
+@st.cache_data
+def load_comparison():
+    path = RESULT_DIR / "Corrected_Dataset_Model_Comparison.csv"
+
+    if path.exists():
+        return pd.read_csv(path)
+
+    return pd.DataFrame()
+
+
+@st.cache_resource
+def load_model():
+    model_paths = [
+        BASE_DIR / "Selected_Final_Model.pkl",
+        RESULT_DIR / "Selected_Final_Model.pkl",
+        RESULT_DIR / "Final_Linear_Regression_Model.pkl"
+    ]
+
+    for model_path in model_paths:
+        if model_path.exists():
+            return joblib.load(model_path)
+
+    return None
+
+
+try:
+    df = load_dataset()
+    metrics = load_metrics()
+    comparison = load_comparison()
+
+except Exception as error:
+    st.error(f"Data loading failed: {error}")
+    st.stop()
+
+
+# ==========================================
+# MODEL METRICS
+# ==========================================
+
+
+def get_metric(metric_name, default_value):
+
+    # Format 1: Metrics stored as separate columns
+    if metric_name in metrics.columns:
+
+        values = pd.to_numeric(
+            metrics[metric_name],
+            errors="coerce"
+        ).dropna()
+
+        if not values.empty:
+            return float(values.iloc[0])
+
+    # Format 2: Metrics stored as Metric and Value rows
+    if {"Metric", "Value"}.issubset(metrics.columns):
+
+        matching = metrics[
+            metrics["Metric"].astype(str).str.upper()
+            == metric_name.upper()
+        ]
+
+        if not matching.empty:
+            return float(matching.iloc[0]["Value"])
+
+    return default_value
+
+# ==========================================
+# LOAD VERIFIED MODEL METRICS
+# ==========================================
+
+holdout_mae = get_metric("MAE", 4.19569)
+holdout_rmse = get_metric("RMSE", 5.612677)
+holdout_r2 = get_metric("R2", 0.674402)
+
+
+# ==========================================
+# SIDEBAR NAVIGATION
+# ==========================================
+
+st.sidebar.title("🎮 Navigation")
+
+page = st.sidebar.radio(
+    "Select Module",
+    [
+        "Dashboard",
+        "Dataset Explorer",
+        "Gaming Analysis",
+        "PROMIS Analysis",
+        "Longitudinal Analysis",
+        "Model Performance",
+        "Prediction"
+    ]
+)
+
+st.sidebar.divider()
+st.sidebar.caption("Academic Research Project")
+
+
+# ==========================================
+# DASHBOARD
+# ==========================================
+
+if page == "Dashboard":
+
+    st.header("Research Dashboard")
+
+    col1, col2, col3, col4 = st.columns(4)
+
+    col1.metric("Total Records", f"{len(df):,}")
+    col2.metric("Participants", f"{df['pid'].nunique():,}")
+    col3.metric("Holdout MAE", f"{holdout_mae:.4f}")
+    col4.metric("Holdout R²", f"{holdout_r2:.4f}")
+
+    st.divider()
+
+    st.subheader("Research Objective")
+
+    st.write(
+        "This research investigates whether objective gaming "
+        "activity features provide additional predictive value "
+        "beyond previous PROMIS Depression-related wellbeing scores."
+    )
+
+    st.subheader("Selected Machine Learning Model")
+
+    st.success("Linear Regression – Previous PROMIS Only")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        cv_mae = get_metric("CV MAE Mean", 4.164401)
+        st.metric("Cross-validation MAE", f"{cv_mae:.4f}")
+
+    with col2:
+        st.metric("Holdout RMSE", f"{holdout_rmse:.4f}")
+        st.metric("Holdout R²", f"{holdout_r2:.4f}")
+
+    st.divider()
+
+    st.subheader("Dataset Preview")
+    st.dataframe(df.head(10), use_container_width=True)
+
+
+# ==========================================
+# DATASET EXPLORER
+# ==========================================
+
+elif page == "Dataset Explorer":
+
+    st.header("Dataset Explorer")
+
+    col1, col2, col3 = st.columns(3)
+
+    col1.metric("Rows", f"{len(df):,}")
+    col2.metric("Columns", len(df.columns))
+    col3.metric(
+        "Missing Values",
+        int(df.isnull().sum().sum())
+    )
+
+    st.subheader("Dataset Information")
+
+    st.write("Dataset shape:", df.shape)
+
+    st.dataframe(df, use_container_width=True)
+
+    st.download_button(
+        "⬇ Download Dataset",
+        data=df.to_csv(index=False).encode("utf-8"),
+        file_name="Gaming_Wellbeing_Dataset.csv",
+        mime="text/csv"
+    )
+
+
+# ==========================================
+# GAMING ANALYSIS
+# ==========================================
+
+elif page == "Gaming Analysis":
+
+    st.header("Gaming Behaviour Analysis")
+
+    gaming_features = [
+        ("gaming_minutes", "Gaming Minutes", 40),
+        ("gaming_sessions", "Gaming Sessions", 40),
+        ("active_days", "Active Days", 25),
+        ("unique_games", "Unique Games", 30),
+        ("avg_session_minutes", "Average Session Duration", 30)
+    ]
+
+    for feature, label, bins in gaming_features:
+
+        if feature in df.columns:
+
+            st.subheader(f"{label} Distribution")
+
+            fig = px.histogram(
+                df,
+                x=feature,
+                nbins=bins,
+                title=f"Distribution of {label}"
+            )
+
+            st.plotly_chart(
+                fig,
+                use_container_width=True
+            )
+
+        else:
+            st.warning(f"{label} data is unavailable.")
+
+    if {"gaming_minutes", "promis_t_score"}.issubset(df.columns):
+
+        st.subheader("Gaming Minutes vs PROMIS")
+
+        fig = px.scatter(
+            df,
+            x="gaming_minutes",
+            y="promis_t_score",
+            opacity=0.5,
+            title="Gaming Minutes vs PROMIS T-score"
+        )
+
+        st.plotly_chart(fig, use_container_width=True)
+
+
+# ==========================================
+# PROMIS ANALYSIS
+# ==========================================
+
+elif page == "PROMIS Analysis":
+
+    st.header("PROMIS Wellbeing Analysis")
+
+    if "promis_t_score" in df.columns:
+
+        average_score = df["promis_t_score"].mean()
+
+        st.metric(
+            "Average PROMIS T-score",
+            round(float(average_score), 2)
+        )
+
+        fig = px.histogram(
+            df,
+            x="promis_t_score",
+            nbins=30,
+            title="PROMIS T-score Distribution"
+        )
+
+        st.plotly_chart(
+            fig,
+            use_container_width=True
+        )
+
+    if {"target_wave", "promis_t_score"}.issubset(df.columns):
+
+        wave_data = (
+            df.groupby("target_wave")["promis_t_score"]
+            .mean()
+            .reset_index()
+        )
+
+        fig = px.line(
+            wave_data,
+            x="target_wave",
+            y="promis_t_score",
+            markers=True,
+            title="Average PROMIS Score by Survey Wave"
+        )
+
+        st.plotly_chart(
+            fig,
+            use_container_width=True
+        )
+
+    st.info(
+        "PROMIS scores represent self-reported symptoms. "
+        "They are not clinical diagnoses."
+    )
+
+
+# ==========================================
+# LONGITUDINAL ANALYSIS
+# ==========================================
+
+elif page == "Longitudinal Analysis":
+
+    st.header("Participant-Level Longitudinal Analysis")
+    st.write(
+        "Explore how an individual participant's PROMIS T-score and "
+        "gaming activity vary across the available survey waves."
+    )
+
+    required_columns = {"pid", "target_wave", "promis_t_score", "gaming_minutes"}
+
+    if not required_columns.issubset(df.columns):
+        missing_columns = sorted(required_columns - set(df.columns))
+        st.error(
+            "Longitudinal analysis cannot be displayed because these "
+            f"dataset columns are missing: {', '.join(missing_columns)}"
+        )
+    else:
+        longitudinal_df = df.copy()
+        longitudinal_df["target_wave"] = pd.to_numeric(
+            longitudinal_df["target_wave"], errors="coerce"
+        )
+        longitudinal_df["promis_t_score"] = pd.to_numeric(
+            longitudinal_df["promis_t_score"], errors="coerce"
+        )
+        longitudinal_df["gaming_minutes"] = pd.to_numeric(
+            longitudinal_df["gaming_minutes"], errors="coerce"
+        )
+        longitudinal_df = longitudinal_df.dropna(
+            subset=["pid", "target_wave", "promis_t_score"]
+        )
+        longitudinal_df = longitudinal_df.sort_values(
+            ["pid", "target_wave"]
+        )
+
+        participant_ids = sorted(
+            longitudinal_df["pid"].astype(str).unique().tolist()
+        )
+
+        if not participant_ids:
+            st.warning("No participant records are available for this analysis.")
+        else:
+            selected_pid = st.selectbox(
+                "Select Participant ID",
+                options=participant_ids,
+                help="Choose one participant to view their available survey history."
+            )
+
+            participant_df = longitudinal_df[
+                longitudinal_df["pid"].astype(str) == selected_pid
+            ].copy()
+            participant_df = participant_df.sort_values("target_wave")
+
+            participant_df["promis_change"] = participant_df[
+                "promis_t_score"
+            ].diff()
+
+            first_score = float(participant_df["promis_t_score"].iloc[0])
+            latest_score = float(participant_df["promis_t_score"].iloc[-1])
+            score_change = latest_score - first_score
+
+            metric1, metric2, metric3 = st.columns(3)
+            metric1.metric("Available Survey Records", len(participant_df))
+            metric2.metric("First Available PROMIS", f"{first_score:.2f}")
+            metric3.metric(
+                "Latest vs First PROMIS",
+                f"{score_change:+.2f}",
+                help="Difference between the latest and first available PROMIS T-scores."
+            )
+
+            st.subheader("PROMIS Score Across Survey Waves")
+            promis_chart = px.line(
+                participant_df,
+                x="target_wave",
+                y="promis_t_score",
+                markers=True,
+                hover_data={"target_wave": True, "promis_t_score": ":.2f"},
+                labels={
+                    "target_wave": "Target Survey Wave",
+                    "promis_t_score": "PROMIS T-score"
+                },
+                title=f"PROMIS Trend — Participant {selected_pid}"
+            )
+            promis_chart.update_xaxes(dtick=1)
+            st.plotly_chart(promis_chart, use_container_width=True)
+
+            st.subheader("Gaming Activity by Survey Interval")
+            st.caption(
+                "Gaming minutes are associated with the interval leading up to "
+                "each target survey wave; they are not the duration of the survey itself."
+            )
+
+            gaming_chart_df = participant_df.dropna(subset=["gaming_minutes"])
+            if not gaming_chart_df.empty:
+                gaming_chart = px.bar(
+                    gaming_chart_df,
+                    x="target_wave",
+                    y="gaming_minutes",
+                    labels={
+                        "target_wave": "Target Survey Wave (interval endpoint)",
+                        "gaming_minutes": "Gaming Minutes in Interval"
+                    },
+                    title=f"Interval Gaming Activity — Participant {selected_pid}"
+                )
+                gaming_chart.update_xaxes(dtick=1)
+                st.plotly_chart(gaming_chart, use_container_width=True)
+            else:
+                st.info("Gaming activity values are unavailable for this participant.")
+
+            st.subheader("Available Participant History")
+            display_columns = [
+                column for column in [
+                    "previous_wave", "target_wave", "interval_days",
+                    "gaming_minutes", "gaming_sessions", "active_days",
+                    "unique_games", "avg_session_minutes",
+                    "previous_promis_t_score", "promis_t_score", "promis_change"
+                ] if column in participant_df.columns
+            ]
+            st.dataframe(
+                participant_df[display_columns].round(2),
+                use_container_width=True,
+                hide_index=True
+            )
+
+            st.download_button(
+                "⬇ Download Participant History",
+                data=participant_df[display_columns].to_csv(index=False).encode("utf-8"),
+                file_name=f"participant_{selected_pid}_longitudinal_history.csv",
+                mime="text/csv"
+            )
+
+            st.info(
+                "Only records available in the validated dataset are shown. "
+                "Missing survey waves are not filled or estimated. PROMIS scores "
+                "are self-reported measures and are not clinical diagnoses."
+            )
+
+
+# ==========================================
+# MODEL PERFORMANCE
+# ==========================================
+
+elif page == "Model Performance":
+
+    st.header("Machine Learning Model Performance")
+
+    st.subheader("Final Holdout Results")
+
+    result_data = pd.DataFrame({
+        "Metric": ["MAE", "RMSE", "R²"],
+        "Value": [
+            holdout_mae,
+            holdout_rmse,
+            holdout_r2
+        ]
+    })
+
+    st.dataframe(
+        result_data,
+        use_container_width=True
+    )
+
+    fig = px.bar(
+        result_data,
+        x="Metric",
+        y="Value",
+        text="Value",
+        title="Final Model Evaluation"
+    )
+
+    st.plotly_chart(
+        fig,
+        use_container_width=True
+    )
+
+    st.subheader("Research Finding")
+
+    st.write(
+        "In this dataset and experimental setup, gaming activity "
+        "features did not improve predictive performance beyond "
+        "the previous PROMIS-only model."
+    )
+
+    st.subheader("Model Comparison")
+
+    if not comparison.empty:
+
+        st.dataframe(
+            comparison,
+            use_container_width=True
+        )
+
+    else:
+        st.warning("Model comparison file is unavailable.")
+
+
+# ==========================================
+# PREDICTION
+# ==========================================
+
+elif page == "Prediction":
+
+    st.header("PROMIS Score Prediction")
+
+    st.write(
+        "Enter a previous PROMIS T-score to estimate the "
+        "subsequent PROMIS T-score using the selected model."
+    )
+
+    model = load_model()
+
+    if model is None:
+
+        st.error(
+            "Selected model file was not found. "
+            "Please check the model file location."
+        )
+
+    else:
+
+        st.info(
+            "Valid input range based on the observed "
+            "PROMIS T-scores in this dataset: 38.2–81.3."
+        )
+
+        previous_score = st.number_input(
+            "Previous PROMIS T-score",
+            min_value=38.2,
+            max_value=81.3,
+            value=55.0,
+            step=0.1,
+            format="%.2f"
+        )
+
+        if st.button(
+            "Generate Prediction",
+            use_container_width=True
+        ):
+
+            try:
+
+                input_data = pd.DataFrame({
+                    "previous_promis_t_score": [previous_score]
+                })
+
+                prediction = model.predict(input_data)[0]
+
+                st.success(
+                    "Prediction generated successfully!"
+                )
+
+                st.metric(
+                    "Estimated Subsequent PROMIS T-score",
+                    round(float(prediction), 2)
+                )
+
+                st.caption(
+                    "This is an experimental model estimate, "
+                    "not a clinical assessment or diagnosis."
+                )
+
+            except Exception as error:
+
+                st.error(
+                    f"Prediction failed: {error}"
+                )
+
+
+# ==========================================
+# FOOTER
+# ==========================================
+
+st.divider()
+
+st.caption(
+    "Gaming Behaviour and PROMIS Wellbeing | "
+    "Machine Learning Research Project"
+)

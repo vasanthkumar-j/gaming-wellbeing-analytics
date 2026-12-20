@@ -1,0 +1,9 @@
+﻿.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+DATASET/
+EXTRACTED_DATA/
+ARCHIVE_BACKUPS/
+*.zip
+*.csv.gz

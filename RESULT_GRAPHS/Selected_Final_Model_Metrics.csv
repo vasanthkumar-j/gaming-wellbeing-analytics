@@ -1,0 +1,2 @@
+Model,Feature Set,MAE,RMSE,R2,CV MAE Mean,CV MAE Std,Training Records,Testing Records,Training Participants,Testing Participants
+Linear Regression,Previous PROMIS Only,4.195689677074963,5.6126774681203875,0.674402438466738,4.164400752694113,0.033654088431181284,3056,766,838,210

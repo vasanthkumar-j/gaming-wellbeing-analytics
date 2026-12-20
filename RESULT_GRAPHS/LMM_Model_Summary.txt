@@ -1,0 +1,17 @@
+              Mixed Linear Model Regression Results
+==================================================================
+Model:              MixedLM   Dependent Variable:   promis_t_score
+No. Observations:   3822      Method:               REML          
+No. Groups:         1048      Scale:                31.5222       
+Min. group size:    1         Log-Likelihood:       -12034.5838   
+Max. group size:    5         Converged:            Yes           
+Mean group size:    3.6                                           
+------------------------------------------------------------------
+                        Coef.  Std.Err.   z    P>|z| [0.025 0.975]
+------------------------------------------------------------------
+Intercept               11.221    1.193  9.402 0.000  8.882 13.560
+previous_promis_t_score  0.834                                    
+log_gaming_minutes      -0.014    0.035 -0.393 0.694 -0.082  0.055
+interval_days           -0.151    0.088 -1.714 0.086 -0.324  0.022
+Group Var                0.166                                    
+==================================================================

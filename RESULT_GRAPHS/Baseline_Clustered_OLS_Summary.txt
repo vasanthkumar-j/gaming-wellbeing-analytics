@@ -1,0 +1,26 @@
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:         promis_t_score   R-squared:                       0.679
+Model:                            OLS   Adj. R-squared:                  0.679
+Method:                 Least Squares   F-statistic:                     3337.
+Date:                Mon, 09 Nov 2026   Prob (F-statistic):               0.00
+Time:                        12:24:16   Log-Likelihood:                -12022.
+No. Observations:                3822   AIC:                         2.405e+04
+Df Residuals:                    3819   BIC:                         2.407e+04
+Df Model:                           2                                         
+Covariance Type:              cluster                                         
+===========================================================================================
+                              coef    std err          z      P>|z|      [0.025      0.975]
+-------------------------------------------------------------------------------------------
+Intercept                  10.9937      1.498      7.339      0.000       8.058      13.930
+previous_promis_t_score     0.8372      0.010     81.688      0.000       0.817       0.857
+interval_days              -0.1534      0.099     -1.556      0.120      -0.347       0.040
+==============================================================================
+Omnibus:                      146.532   Durbin-Watson:                   2.392
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):              414.248
+Skew:                          -0.111   Prob(JB):                     1.11e-90
+Kurtosis:                       4.597   Cond. No.                         874.
+==============================================================================
+
+Notes:
+[1] Standard Errors are robust to cluster correlation (CRV1)

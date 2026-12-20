@@ -1,0 +1,27 @@
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:         promis_t_score   R-squared:                       0.679
+Model:                            OLS   Adj. R-squared:                  0.679
+Method:                 Least Squares   F-statistic:                     2231.
+Date:                Mon, 09 Nov 2026   Prob (F-statistic):               0.00
+Time:                        12:24:16   Log-Likelihood:                -12022.
+No. Observations:                3822   AIC:                         2.405e+04
+Df Residuals:                    3818   BIC:                         2.408e+04
+Df Model:                           3                                         
+Covariance Type:              cluster                                         
+===========================================================================================
+                              coef    std err          z      P>|z|      [0.025      0.975]
+-------------------------------------------------------------------------------------------
+Intercept                  11.0487      1.499      7.369      0.000       8.110      13.987
+previous_promis_t_score     0.8371      0.010     81.537      0.000       0.817       0.857
+log_gaming_minutes         -0.0133      0.031     -0.431      0.666      -0.074       0.047
+interval_days              -0.1514      0.099     -1.530      0.126      -0.345       0.042
+==============================================================================
+Omnibus:                      146.359   Durbin-Watson:                   2.391
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):              413.564
+Skew:                          -0.111   Prob(JB):                     1.57e-90
+Kurtosis:                       4.596   Cond. No.                         883.
+==============================================================================
+
+Notes:
+[1] Standard Errors are robust to cluster correlation (CRV1)

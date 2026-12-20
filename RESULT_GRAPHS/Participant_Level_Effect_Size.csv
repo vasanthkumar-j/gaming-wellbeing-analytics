@@ -1,0 +1,7 @@
+Metric,Value
+Mean MAE Difference,0.019194336677493696
+SD of Differences,0.18166949592081788
+Wilcoxon Statistic,9228.0
+Wilcoxon P-value,0.03592112931323245
+Rank-Biserial Correlation,0.5441209659219138
+Cohens dz,0.10565525368034105
